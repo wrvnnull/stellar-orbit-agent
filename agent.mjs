@@ -11,15 +11,16 @@ export function analyze(account, payments, threshold = 1000) {
   return {incoming, outgoing, net: incoming - outgoing, alerts};
 }
 if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).href) {
-  const account = process.argv[2] || 'GDY20KTWQNRJWOCLD2WPDJHKZCPZFMPHRKGOS2FEZGHXDJNGCAPDFTRH';
+  const account = process.argv[2] || 'GDY2OKTWQNRJWOCLD2WPDJHKZCPZFMPHRKGOS2FEZGHXDJNGCAPDFTRH';
   const base = process.env.HORIZON || 'https://horizon-testnet.stellar.org';
   if (account === '--self-test') {
     const r = analyze('GABC', [{to:'GABC', amount:'1500', asset_type:'native', transaction_hash:'demo'}]);
-    console.assert(r.incoming === 1500 && r.alerts.length === 1, 'self-test failed');
+    if (!(r.incoming === 1500 && r.alerts.length === 1)) throw new Error('self-test failed');
     console.log('self-test passed', r);
   } else {
-    const acct = await fetch(base + '/accounts/' + account).then(r => { if (!r.ok) throw new Error('account ' + r.status); return r.json(); });
-    const pay = await fetch(base + '/accounts/' + account + '/payments?limit=20&order=desc').then(r => r.json());
-    console.log(JSON.stringify({account, balances: acct.balances, summary: analyze(account, pay._embedded.records), latestTx: pay._embedded.records[0]?.transaction_hash}, null, 2));
+    let balances = [], balanceNote = 'ok';
+    try { const a = await fetch(base + '/accounts/' + account); if (!a.ok) throw new Error('account ' + a.status); balances = (await a.json()).balances; } catch (e) { balanceNote = 'balances unavailable: ' + e.message; }
+    const pay = await fetch(base + '/accounts/' + account + '/payments?limit=20&order=desc').then(r => { if (!r.ok) throw new Error('payments ' + r.status); return r.json(); });
+    console.log(JSON.stringify({account, balances, balanceNote, summary: analyze(account, pay._embedded.records), latestTx: pay._embedded.records[0]?.transaction_hash}, null, 2));
   }
 }
