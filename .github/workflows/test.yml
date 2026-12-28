@@ -9,4 +9,4 @@ jobs:
         with:
           node-version: 20
       - run: node agent.mjs --self-test
-      - run: node agent.mjs GDY20KTWQNRJWOCLD2WPDJHKZCPZFMPHRKGOS2FEZGHXDJNGCAPDFTRH
+      - run: node agent.mjs GDY2OKTWQNRJWOCLD2WPDJHKZCPZFMPHRKGOS2FEZGHXDJNGCAPDFTRH
